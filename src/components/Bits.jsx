@@ -2,11 +2,13 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { AGENTS } from "../../api/_lib/data.js";
 
+export const BRAND = "Stop The Slop";
+
 export function Logo({ light }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-base text-white">U</div>
-      <span className={`text-xl tracking-tight ${light ? "text-white" : "text-ink"}`}>Unslop</span>
+      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-base text-white">S</div>
+      <span className={`text-xl tracking-tight ${light ? "text-white" : "text-ink"}`}>{BRAND}</span>
     </div>
   );
 }

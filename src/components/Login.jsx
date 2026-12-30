@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
 import { AGENTS } from "../../api/_lib/data.js";
 import { login, loginStatus } from "../lib/api.js";
-import { Logo, RupertOrb } from "./Bits.jsx";
+import { BRAND, Logo, RupertOrb } from "./Bits.jsx";
 
 function BrandSide() {
   return (
@@ -117,7 +117,7 @@ export default function Login({ onSignIn }) {
               </form>
             )}
           </div>
-          <p className="mt-8 text-center text-xs text-mute/70">© {new Date().getFullYear()} Unslop</p>
+          <p className="mt-8 text-center text-xs text-mute/70">© {new Date().getFullYear()} {BRAND}</p>
         </motion.div>
       </div>
     </div>

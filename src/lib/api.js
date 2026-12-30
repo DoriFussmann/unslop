@@ -1,4 +1,4 @@
-const KEY = "unslop.session";
+const KEY = "stoptheslop.session";
 
 export const session = {
   get() {

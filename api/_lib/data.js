@@ -1,4 +1,6 @@
 // The sample company and its "attached file". Everything here is mock data.
+// The file is deliberately a realistic export: some cells are blank, pending or point to
+// documents that are not attached. That is where a one-shot answer has to guess.
 // Shared by the serverless functions (as context) and the client (as the attachment preview).
 
 export const COMPANY = "Tallybird";
@@ -36,7 +38,8 @@ Operating loss: -143.4 | -156.3 | -142.9`,
 Opening cash: 2,412.0 | 2,262.1 | 2,098.4
 Net burn: 149.9 | 163.7 | 149.7
 Closing cash: 2,262.1 | 2,098.4 | 1,948.7
-Debt: none. Last round: Seed, closed Feb 2026.`,
+Debt: none. Last round: Seed, closed Feb 2026 (amount not in this file).
+Runway target and fundraising plan: not in this file.`,
   },
   opex: {
     label: "OpEx detail",
@@ -63,8 +66,10 @@ New groups: 11 | 12 | 13
 Churned groups: 2 | 3 | 4
 Supplier invoices processed (thousands): 412 | 447 | 489
 Invoice auto-coding accuracy: 93.1% | 93.8% | 94.6%
-Net revenue retention, trailing 12 months, measured end of Nov: 108%
-CAC payback, Q3 2026 cohort: 14 months`,
+Churn reasons: not tracked in this export
+Net revenue retention: TBC, finance to confirm
+CAC payback: TBC
+FY26 budget and targets: see board pack (not attached)`,
   },
   sales: {
     label: "Sales pipeline",
@@ -75,8 +80,8 @@ Leads from events: 6 | 38 | 11
 Leads from referrals and inbound: 49 | 49 | 55
 Opportunities closed (won + lost): 46 | 46 | 57
 Won: 11 | 12 | 13
-Win rate: 24% | 26% | 23%
-Average sales cycle, days: 49 | 47 | 46
+Win rate: 24% | (blank) | 23%
+Average sales cycle, days: 49 | n/a | 46
 Open pipeline at end of Nov: 38 opportunities, 1,420 thousand in annual contract value.
 Lost-deal reasons, Sep to Nov (113 losses): 42 chose an accounting-suite bundle, 29 price, 26 timing, 16 other.`,
   },
@@ -84,12 +89,12 @@ Lost-deal reasons, Sep to Nov (113 losses): 42 chose an accounting-suite bundle,
     label: "Product",
     text: `Product (Sep 2026 | Oct 2026 | Nov 2026)
 Shipped: nothing major in Sep | Bill Pay v2 (Oct 9) | Supplier price alerts (Nov 18)
-Uptime: 99.93% | 99.97% | 99.89%
-Incidents: none | none | one, Nov 14, 47 minutes, invoice ingestion queue
+Uptime: 99.93% | 99.97% | (not reported yet)
+Incidents: none | none | one, Nov 14, 47 minutes, invoice ingestion queue (root cause: post-mortem pending)
 Support tickets: 318 | 341 | 402
 Bill Pay v2 adoption at end of Nov: 61 of 166 groups
-NPS, October survey, 83 responses: 46
-Q1 2027 roadmap (committed): mobile inventory counts; multi-entity consolidation.`,
+NPS, October survey, 83 responses: score not in this export
+Q1 2027 roadmap (committed): mobile inventory counts; multi-entity consolidation. Dates: TBD.`,
   },
   people: {
     label: "People",
@@ -103,9 +108,10 @@ Hires: 2 | 3 | 2
 Leavers: 1 | 1 | 1
 Regretted leavers: 0 | 1 (engineer) | 1 (engineer)
 Open roles at end of Nov: 5 (3 engineering, 1 sales, 1 customer success)
-Average time to hire, roles filled Sep to Nov: 52 days
+Average time to hire: n/a
+Hiring plan FY27: not attached
 Payroll in operating expenses, USD thousands: 217.7 | 221.5 | 230.7
-eNPS, November survey, 29 responses: 31
+eNPS, November survey, 29 responses: results due January
 Exit interview notes (2 engineers): both cited on-call load after the Bill Pay v2 launch.`,
   },
   market: {

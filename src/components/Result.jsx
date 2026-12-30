@@ -98,6 +98,8 @@ export default function Result({ s, elapsed, onReset }) {
   const b = density(s.scores.baseline);
   const f = density(s.scores.final);
   const cut = b > 0 ? Math.round((1 - f / b) * 100) : 0;
+  const bf = s.scores.baseline.flags.length;
+  const ff = s.scores.final.flags.length;
   const sentBack = tasks.filter((t) => t.rounds.length > 1).length;
   const TABS = [["compare", "Before and after"], ["final", "The deliverable"], ["trail", "Audit trail"]];
 
@@ -107,7 +109,16 @@ export default function Result({ s, elapsed, onReset }) {
         <div>
           <div className="text-[11px] uppercase tracking-wider text-mute">{preset.title} · result</div>
           <h2 className="mt-1 text-2xl font-light tracking-tight">
-            {cut > 0 ? <>Same request, <span className="text-primary"><CountUp value={cut} suffix="%" /> less slop</span></> : b === 0 && f === 0 ? "No slop found in either version" : "No reduction on this run"}
+            {bf === 0 && ff === 0 ? (
+              "No slop found in either version"
+            ) : ff < bf ? (
+              <>
+                Same request, <span className="text-primary">{bf} flagged {bf === 1 ? "passage" : "passages"} down to <CountUp value={ff} /></span>
+                {bf >= 10 && cut > 0 && <span className="ml-2 text-base text-mute">({cut}% less per 100 words)</span>}
+              </>
+            ) : (
+              "No reduction on this run"
+            )}
           </h2>
         </div>
         <button onClick={onReset} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-line bg-white px-3 text-[12.5px] hover:border-ink/30">
