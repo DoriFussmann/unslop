@@ -5,6 +5,13 @@ A single-user demo for a partner. A user picks a preset task (Board Meeting, Inv
 
 "Unslop" is a working name chosen by Claude (30 Dec 2026). The sample company is Tallybird (mock; all figures invented).
 
+## Where it lives (30 Dec 2026)
+- Live: https://epicaistuff.com (www redirects to it). Also https://unslop-ecru.vercel.app.
+- Vercel project `unslop` in the team "Dori's projects" (Hobby). Claude's connection cannot create projects in "Live Projects".
+- AI Gateway credit is on "Dori's projects"; the project has a $20/month AI spend cap.
+- Repo: DoriFussmann/unslop (private). Merge to main = production deploy.
+- First full live run (Board Meeting): 23 model calls, 80s, 6 flags in the one-shot answer, 0 in the team's.
+
 ## Stack
 - Vite + React + Tailwind + framer-motion, static. Design tokens follow The Night Ventures sign-in screen (navy blueprint panel, Inter, blue primary).
 - Vercel serverless: `api/run.js` (one pipeline step per request), `api/login.js`. Shared code in `api/_lib/` (not routed).
@@ -24,9 +31,11 @@ Server-side, single user, by env vars `AUTH_EMAIL`, `AUTH_PASSWORD_SHA256` (hex)
 
 ## Open work
 - Set the sign-in env vars once the CEO gives the email and password.
-- Domain (a GoDaddy domain of the CEO's), then DNS.
+- Run and check the other three presets live (only Board Meeting has been run end to end).
+- Independent review of `api/` before the link goes to the partner.
 - Final product name.
 
 ## Known quirks
+- Both models reason before answering; `reasoning_effort: low` and large output limits keep answers from being cut off.
 - A run is about 25 model calls. Steps are driven from the browser; closing the tab stops the run.
 - A second audit that still fails is accepted with the failing lines struck out at assembly.
