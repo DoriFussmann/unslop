@@ -32,9 +32,11 @@ Rules for the breakdown:
 - 5 or 6 mini-tasks. Each one small, focused, and answerable from the data sections you grant.
 - Grant each mini-task the minimum context: 1 to 3 data sections, only those it needs.
 - Each mini-task gets 2 or 3 "may" rules and 2 or 3 "mayNot" rules, specific to that task. mayNot must name the concrete ways this task could produce unsupported or generic content.
+- Pick only the experts whose field this task needs and leave the rest out. Use an expert at most once.
 - Give Lella (narrative) only the sections needed to frame the story; she writes framing, not new numbers.
 - Give Salomon (industry) only tasks the market notes can support.
-- Use an expert at most once.
+- Give Dante (funding) only cash, burn and runway questions the file can answer; the file holds no raise amount, valuation or investor data.
+- Ellis (HR) covers headcount, hiring, leavers and payroll. Vera (R&D) covers engineering delivery, reliability and R&D spend. Aria (product) covers releases, adoption and roadmap.
 
 Return JSON only, no prose, in this shape:
 {"summary":"one sentence on how you split the work","tasks":[{"id":"t1","agent":"jade","title":"max 6 words","brief":"one or two sentences: exactly what to produce","context":["pnl","cash"],"may":["..."],"mayNot":["..."]}]}`,

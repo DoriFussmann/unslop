@@ -24,3 +24,7 @@
 - **Roles renamed** to the CEO's wording: Jade "Finance", Gideon "Data & KPIs".
 - **Collapsed panels**: guardrails on each card, "How This Is Measured", each section of both documents, each expert in the Audit Trail.
 - **Title Case** for tabs, headers, titles, mini-task titles and document section headings (display only; the model's text is unchanged).
+
+## 2026-12-30: the team (CEO)
+- Dante: Wall Street Insider (funding). Ellis: HR. Leo: Sales & Marketing, replacing Gabriel. Vera: "Product or R&D, not sure"; set to R&D by Claude because Aria already holds Product.
+- Lella (Narrative & Pitch) kept; she has no portrait yet. Rupert now picks 5 or 6 of nine experts per task.

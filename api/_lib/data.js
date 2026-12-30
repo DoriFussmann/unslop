@@ -10,11 +10,14 @@ export const ATTACHMENT = "Tallybird_Financials_Sep-Nov_2026.xlsx";
 
 export const AGENTS = {
   jade: { name: "Jade", role: "Finance", color: "#10b981" },
-  aria: { name: "Aria", role: "Product", color: "#8b5cf6" },
   gideon: { name: "Gideon", role: "Data & KPIs", color: "#f59e0b" },
-  gabriel: { name: "Gabriel", role: "Sales & Marketing", color: "#f43f5e" },
-  lella: { name: "Lella", role: "Narrative & Pitch", color: "#0ea5e9" },
+  aria: { name: "Aria", role: "Product", color: "#8b5cf6" },
+  vera: { name: "Vera", role: "R&D", color: "#6366f1" },
+  leo: { name: "Leo", role: "Sales & Marketing", color: "#f43f5e" },
+  ellis: { name: "Ellis", role: "HR", color: "#db2777" },
+  dante: { name: "Dante", role: "Wall Street Insider (Funding)", color: "#0d9488" },
   salomon: { name: "Salomon", role: "Industry", color: "#64748b" },
+  lella: { name: "Lella", role: "Narrative & Pitch", color: "#0ea5e9" },
 };
 
 export const SECTIONS = {

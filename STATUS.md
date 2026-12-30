@@ -1,7 +1,7 @@
 # Stop The Slop: status (repo and Vercel project are still named `unslop`)
 
 ## What this is
-A single-user demo for a partner. A user picks a preset task (Board Meeting, Investor Update, HR Analysis, OpEx Breakdown). Rupert (lead) splits it into mini-tasks, each with minimal context and may / may-not rules, hands them to experts (Jade, Aria, Gideon, Gabriel, Lella, Salomon), audits each answer, sends weak work back once, assembles the deliverable, and a blind review scores it against a one-shot answer to the same request. Everything runs live; nothing is stored.
+A single-user demo for a partner. A user picks a preset task (Board Meeting, Investor Update, HR Analysis, OpEx Breakdown). Rupert (lead) splits it into mini-tasks, each with minimal context and may / may-not rules, hands them to the experts its field needs (Jade Finance, Gideon Data & KPIs, Aria Product, Vera R&D, Leo Sales & Marketing, Ellis HR, Dante Funding, Salomon Industry, Lella Narrative), audits each answer, sends weak work back once, assembles the deliverable, and a blind review scores it against a one-shot answer to the same request. Everything runs live; nothing is stored.
 
 Named "Stop The Slop" by the CEO (30 Dec 2026); first built as "Unslop". The sample company is Tallybird (mock; all figures invented).
 

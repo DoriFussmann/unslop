@@ -43,7 +43,7 @@ export async function mockStep(step, body) {
         tasks: [
           ["jade", "Revenue and margin", ["pnl"]],
           ["gideon", "Customer KPIs", ["kpis"]],
-          ["gabriel", "Pipeline and wins", ["sales"]],
+          ["leo", "Pipeline and wins", ["sales"]],
           ["aria", "Product and reliability", ["product"]],
           ["salomon", "Customer concerns", ["market"]],
           ["lella", "Headline and asks", ["pnl", "cash"]],

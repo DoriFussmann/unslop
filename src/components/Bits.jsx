@@ -41,7 +41,7 @@ export function RupertOrb({ size = 56, active, dark }) {
 }
 
 // Experts with a portrait in /public/team. The others fall back to an initial.
-const PHOTOS = new Set(["jade", "aria", "gideon", "salomon"]);
+const PHOTOS = new Set(["jade", "aria", "gideon", "salomon", "leo", "dante", "ellis", "vera"]);
 
 export function Avatar({ agent, size = 28 }) {
   const a = AGENTS[agent];

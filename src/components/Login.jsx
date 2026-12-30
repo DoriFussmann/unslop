@@ -12,12 +12,12 @@ function BrandSide() {
         <Logo light />
       </div>
       <div className="relative z-10">
-        <div className="mb-10 flex items-center gap-5">
+        <div className="mb-10 flex flex-wrap items-center gap-5">
           <RupertOrb size={92} active />
           <div className="flex -space-x-2">
             {Object.entries(AGENTS).map(([id, a], i) => (
               <motion.div key={id} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 + i * 0.09 }} title={`${a.name}, ${a.role}`} className="rounded-full ring-2 ring-[#2c4a6e]">
-                <Avatar agent={id} size={40} />
+                <Avatar agent={id} size={36} />
               </motion.div>
             ))}
           </div>
