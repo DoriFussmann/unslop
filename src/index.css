@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { font-size: 15px; }
+body {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #1a1a1a;
+  background: #fff;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Navy blueprint panel, from The Night Ventures sign-in screen */
+.blueprint { position: relative; background: #2c4a6e; overflow: hidden; }
+.blueprint::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 30%, rgba(120,160,200,.35), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 85% 80%, rgba(40,70,110,.55), transparent 50%);
+}
+.blueprint::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07;
+  background-image:
+    linear-gradient(rgba(255,255,255,.9) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.9) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dotgrid {
+  background-image: radial-gradient(#d9dde5 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgba(128,128,128,.35) transparent; }
+.scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgba(128,128,128,.35); border-radius: 3px; }
+
+/* Working bar: a light band sweeping across */
+.sweep { position: relative; overflow: hidden; }
+.sweep::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--sweep, rgba(49,87,254,.55)), transparent);
+  animation: sweep 1.25s ease-in-out infinite;
+}
+@keyframes sweep { to { transform: translateX(100%); } }
+
+/* Audit: a scan line passing down the card */
+.scan::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 36%; top: -36%; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(49,87,254,.13), rgba(49,87,254,.02));
+  border-bottom: 1px solid rgba(49,87,254,.55);
+  animation: scan 1.5s linear infinite;
+}
+@keyframes scan { to { top: 100%; } }
+
+.caret::after { content: "▍"; margin-left: 1px; animation: blink 1s steps(2) infinite; opacity: .7; }
+@keyframes blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep::after, .scan::before, .caret::after { animation: none; }
+}
