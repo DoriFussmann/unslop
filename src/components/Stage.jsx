@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, X, EyeOff, CornerUpLeft, ShieldCheck, Scissors } from "lucide-react";
+import { Check, X, EyeOff, CornerUpLeft, ShieldCheck, Scissors, ChevronDown } from "lucide-react";
 import { AGENTS, PRESETS, SECTIONS } from "../../api/_lib/data.js";
-import { Avatar, RupertOrb } from "./Bits.jsx";
+import { Avatar, RupertOrb, titleCase } from "./Bits.jsx";
 
 const STEPS = [
-  ["planning", "Break down"],
-  ["working", "Delegate and audit"],
+  ["planning", "Break Down"],
+  ["working", "Delegate & Audit"],
   ["assembling", "Assemble"],
   ["scoring", "Measure"],
 ];
@@ -46,7 +46,7 @@ function Planning({ preset }) {
   return (
     <div className="flex flex-col items-center px-6 pb-16 pt-10">
       <motion.div initial={{ scale: 1.04, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-xl rounded-lg border border-line bg-white p-4 text-[13px] leading-relaxed shadow-sm">
-        <div className="mb-1 text-[11px] uppercase tracking-wider text-mute">The task</div>“{preset.brief}”
+        <div className="mb-1 text-[11px] uppercase tracking-wider text-mute">The Task</div>“{preset.brief}”
       </motion.div>
 
       {/* The brief splitting into fragments that travel to Rupert */}
@@ -70,13 +70,13 @@ function Planning({ preset }) {
               <motion.div
                 key={id}
                 className="absolute left-1/2 top-1/2"
-                style={{ x: Math.cos(ang) * 98 - 14, y: Math.sin(ang) * 98 - 14 }}
+                style={{ x: Math.cos(ang) * 100 - 17, y: Math.sin(ang) * 100 - 17 }}
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: [0.35, 1, 0.35], scale: 1 }}
                 transition={{ opacity: { repeat: Infinity, duration: 2.4, delay: k * 0.4 }, scale: { delay: 0.2 + k * 0.08 } }}
               >
                 <motion.div animate={{ rotate: -360 }} transition={{ repeat: Infinity, ease: "linear", duration: 14 }}>
-                  <Avatar agent={id} />
+                  <Avatar agent={id} size={34} />
                 </motion.div>
               </motion.div>
             );
@@ -99,18 +99,20 @@ function Planning({ preset }) {
 const STATUS = {
   queued: { label: "Queued", cls: "bg-ink/5 text-ink/50" },
   working: { label: "Working", cls: "bg-primary/10 text-primary" },
-  audit: { label: "Rupert auditing", cls: "bg-primary/10 text-primary" },
-  returned: { label: "Sent back", cls: "bg-amber-100 text-amber-700" },
+  audit: { label: "Rupert Auditing", cls: "bg-primary/10 text-primary" },
+  returned: { label: "Sent Back", cls: "bg-amber-100 text-amber-700" },
   revising: { label: "Revising", cls: "bg-amber-100 text-amber-700" },
   approved: { label: "Approved", cls: "bg-emerald-100 text-emerald-700" },
-  trimmed: { label: "Accepted, lines struck", cls: "bg-amber-100 text-amber-700" },
+  trimmed: { label: "Accepted, Lines Struck", cls: "bg-amber-100 text-amber-700" },
 };
 
 function TaskCard({ t, index, hiddenCount, dim }) {
+  const [rules, setRules] = useState(false);
   const a = AGENTS[t.agent];
   const st = STATUS[t.status];
   const active = t.status === "working" || t.status === "revising";
   const done = t.status === "approved" || t.status === "trimmed";
+  const delegated = t.status !== "queued";
   return (
     <motion.div
       layout
@@ -120,10 +122,21 @@ function TaskCard({ t, index, hiddenCount, dim }) {
       className={`relative overflow-hidden rounded-lg border bg-white p-4 ${t.status === "audit" ? "scan border-primary/40" : done ? "border-emerald-200" : t.status === "returned" ? "border-amber-300" : "border-line"}`}
     >
       <div className="absolute inset-x-0 top-0 h-0.5" style={{ background: a.color }} />
-      <div className="flex items-center gap-2.5">
-        <Avatar agent={t.agent} />
+      <div className="flex items-center gap-3">
+        {/* The seat is empty until Rupert hands the mini-task over; then the expert arrives. */}
+        <div className="relative h-12 w-12 shrink-0">
+          <div className="absolute inset-0 rounded-full border border-dashed border-ink/20" />
+          <AnimatePresence>
+            {delegated && (
+              <motion.div key="in" className="absolute inset-0" initial={{ scale: 0, opacity: 0, y: -18 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 320, damping: 16 }}>
+                <Avatar agent={t.agent} size={48} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+          {active && <motion.span className="absolute -inset-1 rounded-full" style={{ border: `2px solid ${a.color}` }} animate={{ scale: [1, 1.18], opacity: [0.7, 0] }} transition={{ repeat: Infinity, duration: 1.3 }} />}
+        </div>
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="text-[13px]">{a.name}</div>
+          <div className={`text-[13.5px] transition ${delegated ? "text-ink" : "text-ink/40"}`}>{a.name}</div>
           <div className="text-[11px] text-mute">{a.role}</div>
         </div>
         <AnimatePresence mode="wait">
@@ -136,7 +149,7 @@ function TaskCard({ t, index, hiddenCount, dim }) {
         </AnimatePresence>
       </div>
 
-      <div className="mt-3 text-[13.5px] font-medium leading-snug">{t.title}</div>
+      <div className="mt-3 text-[13.5px] font-medium leading-snug">{titleCase(t.title)}</div>
       <div className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-mute">{t.brief}</div>
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -149,20 +162,33 @@ function TaskCard({ t, index, hiddenCount, dim }) {
         )}
       </div>
 
-      <div className="mt-3 space-y-1 text-[11.5px] leading-snug">
-        {t.may.slice(0, 2).map((r, k) => (
-          <div key={`m${k}`} className="flex gap-1.5 text-ink/65"><Check className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" /><span className="line-clamp-1">{r}</span></div>
-        ))}
-        {t.mayNot.slice(0, 2).map((r, k) => (
-          <div key={`n${k}`} className="flex gap-1.5 text-ink/65"><X className="mt-0.5 h-3 w-3 shrink-0 text-red-500" /><span className="line-clamp-1">{r}</span></div>
-        ))}
-      </div>
+      <button onClick={() => setRules((r) => !r)} aria-expanded={rules} className="mt-3 flex w-full items-center gap-2 rounded-md bg-ink/[.03] px-2.5 py-1.5 text-left text-[11.5px] text-ink/70 hover:bg-ink/[.06]">
+        <span className="font-medium text-ink/80">Guardrails</span>
+        <span className="inline-flex items-center gap-1"><Check className="h-3 w-3 text-emerald-600" />{t.may.length} may</span>
+        <span className="inline-flex items-center gap-1"><X className="h-3 w-3 text-red-500" />{t.mayNot.length} may not</span>
+        <ChevronDown className={`ml-auto h-3.5 w-3.5 transition ${rules ? "rotate-180" : ""}`} />
+      </button>
+      <AnimatePresence initial={false}>
+        {rules && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+            <div className="space-y-1 px-1 pt-2 text-[11.5px] leading-snug">
+              {t.may.map((r, k) => (
+                <div key={`m${k}`} className="flex gap-1.5 text-ink/65"><Check className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" /><span>{r}</span></div>
+              ))}
+              {t.mayNot.map((r, k) => (
+                <div key={`n${k}`} className="flex gap-1.5 text-ink/65"><X className="mt-0.5 h-3 w-3 shrink-0 text-red-500" /><span>{r}</span></div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="mt-3 min-h-[26px]">
         <AnimatePresence mode="wait">
           {t.status === "returned" ? (
-            <motion.div key="fb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-md bg-amber-50 p-2 text-[11.5px] leading-snug text-amber-800">
-              <span className="font-medium">Rupert:</span> {t.feedback || "Does not pass audit."}
+            <motion.div key="fb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex gap-2 rounded-md bg-amber-50 p-2 text-[11.5px] leading-snug text-amber-800">
+              <img src="/team/rupert.png" alt="" className="h-5 w-5 shrink-0 rounded-full object-cover object-top" />
+              <span className="line-clamp-3"><span className="font-medium">Rupert:</span> {t.feedback || "Does not pass audit."}</span>
             </motion.div>
           ) : done ? (
             <motion.div key="ok" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 400, damping: 14 }} className="flex items-center gap-1.5 text-[11.5px] text-emerald-700">
@@ -186,13 +212,13 @@ function Overlay({ phase }) {
         <div className="flex items-center gap-4">
           <RupertOrb size={56} active dark />
           <div>
-            <div className="text-[14px]">{scoring ? "Blind review of both versions" : "Assembling from audited material only"}</div>
+            <div className="text-[14px]">{scoring ? "Blind Review of Both Versions" : "Assembling From Audited Material Only"}</div>
             <div className="text-[12px] text-mute">{scoring ? "Every claim is checked against the source file." : "No new numbers or claims are added at this step."}</div>
           </div>
         </div>
         {scoring ? (
           <div className="mt-4 grid grid-cols-2 gap-3">
-            {["One-shot answer", "Rupert's team"].map((l) => (
+            {["One-Shot Answer", "Rupert's Team"].map((l) => (
               <div key={l} className="scan relative overflow-hidden rounded-md border border-line p-3">
                 <div className="mb-2 text-[11px] text-mute">{l}</div>
                 {[90, 70, 82, 55].map((w, k) => <div key={k} className="mb-1.5 h-1.5 rounded-full bg-ink/10" style={{ width: `${w}%` }} />)}

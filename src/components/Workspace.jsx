@@ -3,17 +3,17 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Presentation, Mail, Users, PieChart, Paperclip, ArrowRight, LogOut, ChevronDown, RotateCcw, AlertTriangle } from "lucide-react";
 import { ATTACHMENT, COMPANY_LINE, PRESETS, SECTIONS } from "../../api/_lib/data.js";
 import { initial, reducer, run } from "../lib/pipeline.js";
-import { Logo, RupertOrb } from "./Bits.jsx";
+import { Logo, RupertOrb, titleCase } from "./Bits.jsx";
 import Stage from "./Stage.jsx";
 import Result from "./Result.jsx";
 
 const ICONS = { board: Presentation, investor: Mail, hr: Users, opex: PieChart };
 
 const PHASE_LABEL = {
-  planning: "Breaking the task down",
-  working: "Experts at work, Rupert auditing",
-  assembling: "Assembling the deliverable",
-  scoring: "Measuring both versions",
+  planning: "Breaking the Task Down",
+  working: "Experts at Work, Rupert Auditing",
+  assembling: "Assembling the Deliverable",
+  scoring: "Measuring Both Versions",
   done: "Finished",
   error: "Stopped",
 };
@@ -71,10 +71,10 @@ function Side({ s, elapsed, onSignOut }) {
 
       {s.phase === "idle" ? (
         <div className="relative z-10 flex flex-1 flex-col justify-end px-8 pb-10 pt-8">
-          <RupertOrb size={72} active />
+          <RupertOrb size={88} active />
           <h1 className="mt-8 text-3xl font-light leading-tight tracking-tight">
-            Hand Rupert a task.
-            <span className="block text-white/60">Watch how it gets done.</span>
+            Hand Rupert a Task.
+            <span className="block text-white/60">Watch How It Gets Done.</span>
           </h1>
           <ol className="mt-8 space-y-3 text-[12.5px] text-white/70">
             {["Rupert splits the task into small mini-tasks.", "Each expert sees only the data their mini-task needs.", "Rupert audits every answer and sends weak work back.", "Both versions are scored blind against the source."].map((t, i) => (
@@ -88,7 +88,7 @@ function Side({ s, elapsed, onSignOut }) {
       ) : (
         <div className="relative z-10 flex min-h-0 flex-1 flex-col px-8 pb-6 pt-7">
           <div className="mb-5 flex items-center gap-4">
-            <RupertOrb size={52} active={busy} />
+            <RupertOrb size={64} active={busy} />
             <div>
               <div className="text-[11px] uppercase tracking-wider text-white/40">Rupert</div>
               <div className={`text-[14px] ${busy ? "caret" : ""}`}>{PHASE_LABEL[s.phase]}</div>
@@ -114,8 +114,8 @@ function Picker({ onRun }) {
   const p = PRESETS[sel];
   return (
     <motion.div key="picker" exit={{ opacity: 0, y: -12 }} className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center px-6 py-10">
-      <div className="text-[11px] uppercase tracking-wider text-mute">New task</div>
-      <h2 className="mb-6 mt-1 text-2xl font-light tracking-tight">What do you need?</h2>
+      <div className="text-[11px] uppercase tracking-wider text-mute">New Task</div>
+      <h2 className="mb-6 mt-1 text-2xl font-light tracking-tight">What Do You Need?</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         {Object.entries(PRESETS).map(([id, x], i) => {
           const Icon = ICONS[id];
@@ -134,14 +134,14 @@ function Picker({ onRun }) {
                 <Icon className="h-4 w-4" />
               </div>
               <div className="text-[14px]">{x.title}</div>
-              <div className="text-[12.5px] text-mute">{x.sub}</div>
+              <div className="text-[12.5px] text-mute">{titleCase(x.sub)}</div>
             </motion.button>
           );
         })}
       </div>
 
       <motion.div layout className="mt-4 rounded-lg border border-line bg-white p-4">
-        <div className="text-[11px] uppercase tracking-wider text-mute">The request, as you would type it</div>
+        <div className="text-[11px] uppercase tracking-wider text-mute">The Request, as You Would Type It</div>
         <AnimatePresence mode="wait">
           <motion.p key={sel} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-1.5 text-[13.5px] leading-relaxed">
             “{p.brief}”
@@ -168,7 +168,7 @@ function Picker({ onRun }) {
       <div className="mt-5 flex items-center justify-between gap-4">
         <p className="text-[12px] text-mute">Runs live. About a minute and a half.</p>
         <motion.button whileTap={{ scale: 0.97 }} onClick={() => onRun(sel)} className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-[13px] text-white transition hover:brightness-110">
-          Hand it to Rupert <ArrowRight className="h-4 w-4" />
+          Hand It to Rupert <ArrowRight className="h-4 w-4" />
         </motion.button>
       </div>
     </motion.div>
@@ -210,10 +210,10 @@ export default function Workspace({ auth, onSignOut }) {
           {s.phase === "error" && (
             <motion.div key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mx-auto flex min-h-full max-w-md flex-col items-center justify-center px-6 py-16 text-center">
               <AlertTriangle className="mb-3 h-7 w-7 text-amber-500" />
-              <div className="text-[15px]">The run stopped</div>
+              <div className="text-[15px]">The Run Stopped</div>
               <p className="mt-1 text-[13px] text-mute">{s.error}</p>
               <button onClick={reset} className="mt-5 inline-flex h-10 items-center gap-2 rounded-md border border-line bg-white px-4 text-[13px] hover:border-ink/30">
-                <RotateCcw className="h-4 w-4" /> Back to tasks
+                <RotateCcw className="h-4 w-4" /> Back to Tasks
               </button>
             </motion.div>
           )}

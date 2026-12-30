@@ -9,9 +9,9 @@ export const COMPANY_LINE =
 export const ATTACHMENT = "Tallybird_Financials_Sep-Nov_2026.xlsx";
 
 export const AGENTS = {
-  jade: { name: "Jade", role: "Financials", color: "#10b981" },
+  jade: { name: "Jade", role: "Finance", color: "#10b981" },
   aria: { name: "Aria", role: "Product", color: "#8b5cf6" },
-  gideon: { name: "Gideon", role: "KPIs", color: "#f59e0b" },
+  gideon: { name: "Gideon", role: "Data & KPIs", color: "#f59e0b" },
   gabriel: { name: "Gabriel", role: "Sales & Marketing", color: "#f43f5e" },
   lella: { name: "Lella", role: "Narrative & Pitch", color: "#0ea5e9" },
   salomon: { name: "Salomon", role: "Industry", color: "#64748b" },

@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
 import { AGENTS } from "../../api/_lib/data.js";
 import { login, loginStatus } from "../lib/api.js";
-import { BRAND, Logo, RupertOrb } from "./Bits.jsx";
+import { Avatar, BRAND, Logo, RupertOrb } from "./Bits.jsx";
 
 function BrandSide() {
   return (
@@ -13,26 +13,18 @@ function BrandSide() {
       </div>
       <div className="relative z-10">
         <div className="mb-10 flex items-center gap-5">
-          <RupertOrb size={76} active />
+          <RupertOrb size={92} active />
           <div className="flex -space-x-2">
             {Object.entries(AGENTS).map(([id, a], i) => (
-              <motion.div
-                key={id}
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.5 + i * 0.09 }}
-                title={`${a.name}, ${a.role}`}
-                className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#2c4a6e] text-xs text-white"
-                style={{ background: a.color }}
-              >
-                {a.name[0]}
+              <motion.div key={id} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 + i * 0.09 }} title={`${a.name}, ${a.role}`} className="rounded-full ring-2 ring-[#2c4a6e]">
+                <Avatar agent={id} size={40} />
               </motion.div>
             ))}
           </div>
         </div>
         <h1 className="mb-6 text-5xl font-light leading-tight tracking-tight">
-          Same task.
-          <span className="mt-2 block">Far less slop.</span>
+          Same Task.
+          <span className="mt-2 block">Far Less Slop.</span>
         </h1>
         <p className="max-w-md text-[13px] leading-relaxed text-white/70">
           Rupert breaks every request into small, guarded mini-tasks, hands each to a specialist with only the context
@@ -82,8 +74,8 @@ export default function Login({ onSignIn }) {
             <Logo />
           </div>
           <div className="rounded-lg border border-line bg-white p-6">
-            <h2 className="mb-1 text-lg">Sign in</h2>
-            <p className="mb-5 text-[13px] text-mute">Access is by invitation.</p>
+            <h2 className="mb-1 text-lg">Sign In</h2>
+            <p className="mb-5 text-[13px] text-mute">Access Is by Invitation</p>
 
             {configured === false ? (
               <div>
@@ -94,7 +86,7 @@ export default function Login({ onSignIn }) {
                   onClick={() => onSignIn({ email: "preview", token: null })}
                   className="flex h-12 w-full items-center justify-center gap-2 rounded-md bg-primary text-[13px] text-white transition hover:brightness-110"
                 >
-                  Enter the demo <ArrowRight className="h-4 w-4" />
+                  Enter the Demo <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             ) : (
@@ -112,7 +104,7 @@ export default function Login({ onSignIn }) {
                   </button>
                 </div>
                 <button type="submit" disabled={loading || configured === null} className="flex h-12 w-full items-center justify-center gap-2 rounded-md bg-primary text-[13px] text-white transition hover:brightness-110 disabled:opacity-60">
-                  {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Signing in…</> : "Log in"}
+                  {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Signing in…</> : "Log In"}
                 </button>
               </form>
             )}

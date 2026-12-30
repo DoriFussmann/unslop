@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import { AGENTS } from "../../api/_lib/data.js";
 
 export const BRAND = "Stop The Slop";
@@ -27,23 +28,61 @@ export function RupertOrb({ size = 56, active, dark }) {
           transition={active ? { repeat: Infinity, ease: "linear", duration: i ? 7 : 11 } : { duration: 0.4 }}
         />
       ))}
-      <motion.div
-        className="absolute flex items-center justify-center rounded-full bg-primary text-white"
-        style={{ inset: size * 0.24, fontSize: size * 0.24 }}
-        animate={active ? { scale: [1, 1.08, 1] } : { scale: 1 }}
+      <motion.img
+        src="/team/rupert.png"
+        alt="Rupert"
+        className="absolute rounded-full bg-[#d9d5cc] object-cover object-top ring-2 ring-primary"
+        style={{ inset: size * 0.2, width: size * 0.6, height: size * 0.6 }}
+        animate={active ? { scale: [1, 1.06, 1] } : { scale: 1 }}
         transition={active ? { repeat: Infinity, duration: 1.8 } : { duration: 0.3 }}
-      >
-        R
-      </motion.div>
+      />
     </div>
   );
 }
 
+// Experts with a portrait in /public/team. The others fall back to an initial.
+const PHOTOS = new Set(["jade", "aria", "gideon", "salomon"]);
+
 export function Avatar({ agent, size = 28 }) {
   const a = AGENTS[agent];
-  return (
-    <div className="flex shrink-0 items-center justify-center rounded-full text-white" style={{ width: size, height: size, background: a.color, fontSize: size * 0.42 }}>
+  return PHOTOS.has(agent) ? (
+    <img
+      src={`/team/${agent}.png`}
+      alt={a.name}
+      className="shrink-0 rounded-full bg-[#d9d5cc] object-cover object-top"
+      style={{ width: size, height: size, boxShadow: `0 0 0 2px ${a.color}` }}
+    />
+  ) : (
+    <div className="flex shrink-0 items-center justify-center rounded-full text-white" style={{ width: size, height: size, background: a.color, fontSize: size * 0.42, boxShadow: `0 0 0 2px ${a.color}` }}>
       {a.name[0]}
+    </div>
+  );
+}
+
+const SMALL = new Set(["a", "an", "and", "the", "of", "to", "in", "on", "for", "with", "per", "or", "at", "by", "from", "vs", "as"]);
+export const titleCase = (t = "") =>
+  t
+    .split(" ")
+    .map((w, i) => (i > 0 && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : /^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w))
+    .join(" ");
+
+// A panel that opens on click, so long content stays out of the way.
+export function Collapse({ title, meta, defaultOpen = false, children, className = "" }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className={`rounded-md border border-line bg-white ${className}`}>
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+        <div className="min-w-0 flex-1 text-[13px] font-medium text-ink">{title}</div>
+        {meta}
+        <ChevronDown className={`h-4 w-4 shrink-0 text-mute transition ${open ? "rotate-180" : ""}`} />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+            <div className="border-t border-line px-4 py-3">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -123,26 +162,38 @@ export function Doc({ text, flags = [], compact }) {
   }
   if (cur.title || cur.lines.length) sections.push(cur);
 
+  const hitsIn = (sec) => {
+    const body = [sec.title || "", ...sec.lines].join("\n").toLowerCase();
+    return flags.filter((f) => f.quote && body.includes(f.quote.toLowerCase())).length;
+  };
+
   return (
-    <div className={compact ? "space-y-2" : "grid gap-3 lg:grid-cols-2"}>
-      {sections.map((s, i) => (
-        <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.05, 0.5) }} className="rounded-md border border-line bg-white p-4">
-          {s.title && <div className="mb-2 text-[13px] font-medium text-ink">{mark(s.title, flags)}</div>}
-          <div className="space-y-1.5 text-[12.5px] leading-relaxed text-ink/80">
-            {s.lines.map((l, k) => {
-              const b = l.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
-              return b ? (
-                <div key={k} className="flex gap-2">
-                  <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-ink/40" />
-                  <span>{mark(b[1], flags)}</span>
-                </div>
-              ) : (
-                <p key={k}>{mark(l, flags)}</p>
-              );
-            })}
-          </div>
-        </motion.div>
-      ))}
+    <div className={compact ? "space-y-2" : "grid items-start gap-2 lg:grid-cols-2"}>
+      {sections.map((s, i) => {
+        const n = hitsIn(s);
+        return (
+          <Collapse
+            key={i}
+            defaultOpen={i === 0}
+            title={mark(titleCase(s.title || "Opening"), flags)}
+            meta={n > 0 && <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-[11px] text-red-700">{n} flagged</span>}
+          >
+            <div className="space-y-1.5 text-[12.5px] leading-relaxed text-ink/80">
+              {s.lines.map((l, k) => {
+                const b = l.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+                return b ? (
+                  <div key={k} className="flex gap-2">
+                    <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-ink/40" />
+                    <span>{mark(b[1], flags)}</span>
+                  </div>
+                ) : (
+                  <p key={k}>{mark(l, flags)}</p>
+                );
+              })}
+            </div>
+          </Collapse>
+        );
+      })}
     </div>
   );
 }
