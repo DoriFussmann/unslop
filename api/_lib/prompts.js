@@ -71,7 +71,7 @@ Hard rules, always:
 - If something the task needs is not in the data, write "Not in the data provided" for that point. Never estimate or fill the gap.
 - No filler, no hype adjectives, no generic statements that would be true of any company.
 - No causes or explanations unless the data states them.
-- Plain bullets, at most 110 words. No heading, no preamble, no closing line.`,
+- Plain bullets, at most 170 words, every bullet a complete sentence or figure. No preamble, no closing line.`,
     user: `Mini-task: ${task.title}
 ${task.brief}
 

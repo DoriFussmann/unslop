@@ -32,9 +32,12 @@ export async function chat(req, { model, system, user, maxTokens = 1200, schema 
   const raw = await r.text();
   if (!r.ok) throw new Error(`AI Gateway ${r.status}: ${raw.slice(0, 300)}`);
   const j = JSON.parse(raw);
-  const text = j.choices?.[0]?.message?.content;
+  const c = j.choices?.[0]?.message?.content;
+  const text = Array.isArray(c) ? c.map((p) => p?.text || "").join("") : c;
+  const cut = j.choices?.[0]?.finish_reason === "length";
+  if (cut) console.warn("model output hit the token limit", model, j.usage);
   if (typeof text !== "string" || !text.trim()) throw new Error("The model returned no text.");
-  if (j.choices[0].finish_reason === "length") console.warn("model output hit the token limit", model);
+  if (cut) throw new Error("The model's answer was cut short.");
   return {
     text: text.trim(),
     usage: { in: j.usage?.prompt_tokens || 0, out: j.usage?.completion_tokens || 0 },

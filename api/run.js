@@ -67,11 +67,11 @@ const SCHEMA = {
 async function step(req, name, preset, body) {
   switch (name) {
     case "baseline": {
-      const r = await chat(req, { model: MODELS.expert, ...baselinePrompt(preset), maxTokens: 1800 });
+      const r = await chat(req, { model: MODELS.expert, ...baselinePrompt(preset), maxTokens: 6000 });
       return { text: r.text, usage: r.usage };
     }
     case "plan": {
-      const r = await chatJson(req, { model: MODELS.rupert, ...planPrompt(preset), maxTokens: 3000 }, SCHEMA.plan);
+      const r = await chatJson(req, { model: MODELS.rupert, ...planPrompt(preset), maxTokens: 8000 }, SCHEMA.plan);
       const j = r.json;
       const tasks = (j.tasks || []).slice(0, 6).map((t, i) => ({ ...cleanTask(t, preset), id: `t${i + 1}` }));
       if (tasks.length < 3) throw new Error("Rupert returned too few mini-tasks.");
@@ -80,12 +80,12 @@ async function step(req, name, preset, body) {
     case "work": {
       const task = cleanTask(body.task, preset);
       const prev = body.prev ? str(body.prev, 3000) : null;
-      const r = await chat(req, { model: MODELS.expert, ...workPrompt(task, prev, str(body.feedback, 600)), maxTokens: 500 });
+      const r = await chat(req, { model: MODELS.expert, ...workPrompt(task, prev, str(body.feedback, 600)), maxTokens: 3000 });
       return { text: r.text, usage: r.usage };
     }
     case "audit": {
       const task = cleanTask(body.task, preset);
-      const r = await chatJson(req, { model: MODELS.rupert, ...auditPrompt(task, str(body.output, 3000)), maxTokens: 1200 }, SCHEMA.audit);
+      const r = await chatJson(req, { model: MODELS.rupert, ...auditPrompt(task, str(body.output, 3000)), maxTokens: 4000 }, SCHEMA.audit);
       const j = r.json;
       const issues = (Array.isArray(j.issues) ? j.issues : []).slice(0, 6).map((i) => ({ quote: str(i.quote, 200), problem: str(i.problem, 200) }));
       const verdict = j.verdict === "approve" ? "approve" : "revise";
@@ -97,13 +97,13 @@ async function step(req, name, preset, body) {
         return { agent: it.agent, title: str(it.title, 80), output: str(it.output, 3000), remove: list(it.remove, 6, 200) };
       });
       if (!items.length) throw new Error("Nothing to assemble.");
-      const r = await chat(req, { model: MODELS.rupert, ...assemblePrompt(preset, items), maxTokens: 1800 });
+      const r = await chat(req, { model: MODELS.rupert, ...assemblePrompt(preset, items), maxTokens: 6000 });
       return { text: r.text, usage: r.usage };
     }
     case "score": {
       const doc = str(body.doc, 12000);
       if (!doc.trim()) throw new Error("Nothing to score.");
-      const r = await chatJson(req, { model: MODELS.rupert, ...judgePrompt(preset, doc), maxTokens: 4000 }, SCHEMA.score);
+      const r = await chatJson(req, { model: MODELS.rupert, ...judgePrompt(preset, doc), maxTokens: 8000 }, SCHEMA.score);
       const j = r.json;
       const judged = (Array.isArray(j.flags) ? j.flags : [])
         .slice(0, 60)

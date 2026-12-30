@@ -55,12 +55,21 @@ export function reducer(s, a) {
 export const density = (score) => (score && score.words ? (score.flags.length / score.words) * 100 : 0);
 
 export async function run(presetId, dispatch, token, alive) {
-  const d = (a) => alive() && dispatch(a);
+  let failed = false;
+  const d = (a) => alive() && !failed && dispatch(a);
   const log = (who, text, tone) => d({ type: "log", who, text, tone });
   const call = async (step, body = {}) => {
-    const r = await runStep(step, { preset: presetId, ...body }, token);
-    d({ type: "call", usage: r.usage });
-    return r;
+    // One retry: a single dropped or empty model answer should not end the run.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const r = await runStep(step, { preset: presetId, ...body }, token);
+        d({ type: "call", usage: r.usage });
+        return r;
+      } catch (e) {
+        if (attempt === 2 || e.status === 401 || e.status === 400 || failed || !alive()) throw e;
+        await sleep(800);
+      }
+    }
   };
 
   try {
@@ -121,5 +130,6 @@ export async function run(presetId, dispatch, token, alive) {
     d({ type: "done", baseline, final, scores: { baseline: b.score, final: f.score } });
   } catch (e) {
     d({ type: "error", error: e.message || "Something went wrong." });
+    failed = true;
   }
 }
