@@ -15,20 +15,26 @@ export async function chat(req, { model, system, user, maxTokens = 1200, schema 
     process.env.VERCEL_OIDC_TOKEN;
   if (!key) throw new Error("AI Gateway credentials are not available in this environment.");
 
-  const r = await fetch(GATEWAY, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model,
-      max_tokens: maxTokens,
-      temperature: 0.2,
-      ...(schema ? { response_format: { type: "json_schema", json_schema: { name: "result", strict: true, schema } } } : {}),
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    }),
-  });
+  // Reasoning models spend output tokens on thinking; keep it short so answers are quick
+  // and never crowd out the text. If the gateway refuses the setting, send without it.
+  const send = (effort) =>
+    fetch(GATEWAY, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        max_tokens: maxTokens,
+        temperature: 0.2,
+        ...(effort ? { reasoning_effort: effort } : {}),
+        ...(schema ? { response_format: { type: "json_schema", json_schema: { name: "result", strict: true, schema } } } : {}),
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+      }),
+    });
+  let r = await send("low");
+  if (r.status === 400) r = await send(null);
   const raw = await r.text();
   if (!r.ok) throw new Error(`AI Gateway ${r.status}: ${raw.slice(0, 300)}`);
   const j = JSON.parse(raw);
