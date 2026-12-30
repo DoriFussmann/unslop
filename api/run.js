@@ -1,7 +1,7 @@
 // One pipeline step per request, so the page can show real progress.
 // All prompts and data live on the server; the client sends a preset id and step payloads only.
 import { AGENTS, PRESETS } from "./_lib/data.js";
-import { chat, parseJson, MODELS } from "./_lib/ai.js";
+import { chat, chatJson, MODELS } from "./_lib/ai.js";
 import { allowed } from "./_lib/auth.js";
 import { baselinePrompt, planPrompt, workPrompt, auditPrompt, assemblePrompt, judgePrompt } from "./_lib/prompts.js";
 
@@ -52,6 +52,18 @@ function fillerFlags(doc, existing) {
 
 const TYPES = ["unsupported_number", "unsupported_claim", "generic", "filler"];
 
+const S = (type, extra = {}) => ({ type, ...extra });
+const obj = (properties) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false });
+const arr = (items) => ({ type: "array", items });
+const SCHEMA = {
+  plan: obj({
+    summary: S("string"),
+    tasks: arr(obj({ id: S("string"), agent: S("string", { enum: Object.keys(AGENTS) }), title: S("string"), brief: S("string"), context: arr(S("string")), may: arr(S("string")), mayNot: arr(S("string")) })),
+  }),
+  audit: obj({ verdict: S("string", { enum: ["approve", "revise"] }), issues: arr(obj({ quote: S("string"), problem: S("string") })), feedback: S("string") }),
+  score: obj({ flags: arr(obj({ quote: S("string"), type: S("string", { enum: TYPES }), why: S("string") })) }),
+};
+
 async function step(req, name, preset, body) {
   switch (name) {
     case "baseline": {
@@ -59,8 +71,8 @@ async function step(req, name, preset, body) {
       return { text: r.text, usage: r.usage };
     }
     case "plan": {
-      const r = await chat(req, { model: MODELS.rupert, ...planPrompt(preset), maxTokens: 1800 });
-      const j = parseJson(r.text);
+      const r = await chatJson(req, { model: MODELS.rupert, ...planPrompt(preset), maxTokens: 3000 }, SCHEMA.plan);
+      const j = r.json;
       const tasks = (j.tasks || []).slice(0, 6).map((t, i) => ({ ...cleanTask(t, preset), id: `t${i + 1}` }));
       if (tasks.length < 3) throw new Error("Rupert returned too few mini-tasks.");
       return { plan: { summary: str(j.summary, 300), tasks }, usage: r.usage };
@@ -73,8 +85,8 @@ async function step(req, name, preset, body) {
     }
     case "audit": {
       const task = cleanTask(body.task, preset);
-      const r = await chat(req, { model: MODELS.rupert, ...auditPrompt(task, str(body.output, 3000)), maxTokens: 700 });
-      const j = parseJson(r.text);
+      const r = await chatJson(req, { model: MODELS.rupert, ...auditPrompt(task, str(body.output, 3000)), maxTokens: 1200 }, SCHEMA.audit);
+      const j = r.json;
       const issues = (Array.isArray(j.issues) ? j.issues : []).slice(0, 6).map((i) => ({ quote: str(i.quote, 200), problem: str(i.problem, 200) }));
       const verdict = j.verdict === "approve" ? "approve" : "revise";
       return { audit: { verdict, issues, feedback: str(j.feedback, 500) }, usage: r.usage };
@@ -91,8 +103,8 @@ async function step(req, name, preset, body) {
     case "score": {
       const doc = str(body.doc, 12000);
       if (!doc.trim()) throw new Error("Nothing to score.");
-      const r = await chat(req, { model: MODELS.rupert, ...judgePrompt(preset, doc), maxTokens: 2500 });
-      const j = parseJson(r.text);
+      const r = await chatJson(req, { model: MODELS.rupert, ...judgePrompt(preset, doc), maxTokens: 4000 }, SCHEMA.score);
+      const j = r.json;
       const judged = (Array.isArray(j.flags) ? j.flags : [])
         .slice(0, 60)
         .map((f) => ({ quote: str(f.quote, 200).replace(/[*_`#]/g, "").trim(), type: TYPES.includes(f.type) ? f.type : "unsupported_claim", why: str(f.why, 160) }))
@@ -115,6 +127,8 @@ export default async function handler(req, res) {
     return res.status(200).json(await step(req, str(body.step, 20), preset, body));
   } catch (e) {
     console.error("run step failed", body.step, e);
-    return res.status(502).json({ error: e.message || "The step failed." });
+    const msg = String(e.message || "");
+    const plainMsg = msg.startsWith("AI Gateway") ? "The AI service refused the request. Please try again in a moment." : msg || "The step failed.";
+    return res.status(502).json({ error: plainMsg });
   }
 }

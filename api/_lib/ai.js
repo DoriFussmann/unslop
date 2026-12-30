@@ -8,7 +8,7 @@ export const MODELS = {
   expert: process.env.MODEL_EXPERT || "anthropic/claude-haiku-5.5",
 };
 
-export async function chat(req, { model, system, user, maxTokens = 1200 }) {
+export async function chat(req, { model, system, user, maxTokens = 1200, schema }) {
   const key =
     process.env.AI_GATEWAY_API_KEY ||
     req.headers["x-vercel-oidc-token"] ||
@@ -22,6 +22,7 @@ export async function chat(req, { model, system, user, maxTokens = 1200 }) {
       model,
       max_tokens: maxTokens,
       temperature: 0.2,
+      ...(schema ? { response_format: { type: "json_schema", json_schema: { name: "result", strict: true, schema } } } : {}),
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
@@ -33,6 +34,7 @@ export async function chat(req, { model, system, user, maxTokens = 1200 }) {
   const j = JSON.parse(raw);
   const text = j.choices?.[0]?.message?.content;
   if (typeof text !== "string" || !text.trim()) throw new Error("The model returned no text.");
+  if (j.choices[0].finish_reason === "length") console.warn("model output hit the token limit", model);
   return {
     text: text.trim(),
     usage: { in: j.usage?.prompt_tokens || 0, out: j.usage?.completion_tokens || 0 },
@@ -45,4 +47,20 @@ export function parseJson(text) {
   const b = text.lastIndexOf("}");
   if (a === -1 || b <= a) throw new Error("The model did not return JSON.");
   return JSON.parse(text.slice(a, b + 1));
+}
+
+// A JSON answer, constrained by a schema. If the schema is refused or the answer does
+// not parse, ask once more without the constraint before giving up.
+export async function chatJson(req, opts, schema) {
+  let usage = { in: 0, out: 0 };
+  for (const withSchema of [true, false]) {
+    try {
+      const r = await chat(req, { ...opts, schema: withSchema ? schema : undefined });
+      usage = { in: usage.in + r.usage.in, out: usage.out + r.usage.out };
+      return { json: parseJson(r.text), usage };
+    } catch (e) {
+      console.warn("json step failed", withSchema ? "with schema" : "without schema", e.message);
+      if (!withSchema) throw new Error("The model's answer could not be read. Please run the task again.");
+    }
+  }
 }
