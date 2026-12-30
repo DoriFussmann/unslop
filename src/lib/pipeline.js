@@ -113,7 +113,7 @@ export async function run(presetId, dispatch, token, alive) {
         const clean = audit.verdict === "approve";
         const remove = clean ? [] : audit.issues.map((x) => x.quote).filter(Boolean);
         d({ type: "task", id: t.id, patch: { status: clean ? "approved" : "trimmed" } });
-        log("rupert", clean ? `Approved ${name}'s work.` : `Accepted ${name}'s work with ${remove.length || "some"} lines struck out.`, clean ? "ok" : "warn");
+        log("rupert", clean ? `Approved ${name}'s work.` : `Accepted ${name}'s work with ${remove.length === 1 ? "1 line" : `${remove.length || "some"} lines`} struck out.`, clean ? "ok" : "warn");
         return { agent: t.agent, title: t.title, output, remove };
       })
     );
