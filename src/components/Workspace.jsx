@@ -94,7 +94,7 @@ function Side({ s, elapsed, onSignOut }) {
               <div className={`text-[14px] ${busy ? "caret" : ""}`}>{PHASE_LABEL[s.phase]}</div>
             </div>
           </div>
-          <div className="max-h-56 min-h-0 flex-1 md:max-h-none md:flex md:flex-col">
+          <div className="flex max-h-56 min-h-0 flex-1 flex-col md:max-h-none">
             <Log log={s.log} />
           </div>
           <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-[11px] text-white/40">
